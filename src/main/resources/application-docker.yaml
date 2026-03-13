@@ -1,0 +1,13 @@
+server:
+  port: 8080
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_PROTOCOL:http}://${EUREKA_HOST:eureka}:${EUREKA_PORT:8761}/eureka/
+logging:
+  level:
+    root: warn
+    xyz:
+      catuns:
+        edupulse:
+          apigateway: info

@@ -1,0 +1,135 @@
+springdoc:
+  swagger-ui:
+    config-url: /v3/api-docs/swagger-config
+    urls:
+      - url: /v3/api-docs/auth
+        name: Auth Service
+      - url: /v3/api-docs/profile
+        name: Profile Service
+      - url: /v3/api-docs/quiz
+        name: Quiz Service
+      - url: /v3/api-docs/sse
+        name: SSE Service
+  api-docs:
+    groups:
+      enabled: true
+spring:
+  cloud:
+    gateway:
+      server.webflux:
+        discovery:
+          locator:
+            lower-case-service-id: true
+            enabled: true
+        routes:
+          - id: auth-service
+            uri: lb://AUTH-SERVICE
+            predicates:
+              - Path=/api/auth/**
+            filters:
+              - name: CircuitBreaker
+                args:
+                  name: auth-service
+                  fallbackUri: forward:/fallback/auth
+
+          - id: profile-service
+            uri: lb://PROFILE-SERVICE
+            predicates:
+              - Path=/api/profiles/**, /api/resume
+            filters:
+              - name: CircuitBreaker
+                args:
+                  name: profile-service
+                  fallbackUri: forward:/fallback/profile
+
+          - id: quiz-service
+            uri: lb://QUIZ-SERVICE
+            predicates:
+              - Path=/api/quiz/**, /api/students/**
+            filters:
+              - name: CircuitBreaker
+                args:
+                  name: quiz-service
+                  fallbackUri: forward:/fallback/quiz
+
+          - id: sse-service
+            uri: lb://REAL-TIME-GATEWAY
+            predicates:
+              - Path=/sse/**
+            metadata:
+              response-timeout: 600000
+              connect-timeout: 5000
+
+          # API docs proxy routes for centralized Swagger UI
+          - id: auth-service-docs
+            uri: lb://AUTH-SERVICE
+            predicates:
+              - Path=/v3/api-docs/auth
+            filters:
+              - RewritePath=/v3/api-docs/auth, /v3/api-docs
+
+          - id: profile-service-docs
+            uri: lb://PROFILE-SERVICE
+            predicates:
+              - Path=/v3/api-docs/profile
+            filters:
+              - RewritePath=/v3/api-docs/profile, /v3/api-docs
+
+          - id: quiz-service-docs
+            uri: lb://QUIZ-SERVICE
+            predicates:
+              - Path=/v3/api-docs/quiz
+            filters:
+              - RewritePath=/v3/api-docs/quiz, /v3/api-docs
+
+          - id: sse-service-docs
+            uri: lb://REAL-TIME-GATEWAY
+            predicates:
+              - Path=/v3/api-docs/sse
+            filters:
+              - RewritePath=/v3/api-docs/sse, /v3/api-docs
+
+  application:
+    name: api-gateway
+  profiles:
+    active: dev
+app:
+  open-api:
+    description: @project.description@
+    title: @project.name@
+    version: @project.version@
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    liveness-state:
+      enabled: true
+    readiness-state:
+      enabled: true
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    healthcheck:
+      enabled: true
+    serviceUrl:
+      defaultZone: ${EUREKA_PROTOCOL:http}://${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka/
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${spring.application.name}
+  security:
+    public-paths: /**
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        permitted-number-of-calls-in-half-open-state: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10000
