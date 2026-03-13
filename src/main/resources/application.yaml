@@ -10,6 +10,7 @@ springdoc:
         name: Quiz Service
       - url: /v3/api-docs/sse
         name: SSE Service
+    path: /docs
   api-docs:
     groups:
       enabled: true
@@ -120,11 +121,11 @@ eureka:
       enabled: true
     serviceUrl:
       defaultZone: ${EUREKA_PROTOCOL:http}://${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka/
-jwt:
-  secret: ${JWT_SECRET}
-  issuer: ${spring.application.name}
-  security:
-    public-paths: /**
+#jwt:
+#  secret: ${JWT_SECRET}
+#  issuer: ${spring.application.name}
+#  security:
+#    public-paths: /**
 resilience4j:
   circuitbreaker:
     configs:

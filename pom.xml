@@ -30,6 +30,7 @@
         <java.version>21</java.version>
         <jwt.starter.version>1.0.3-SNAPSHOT</jwt.starter.version>
         <spring-cloud.version>2025.0.1</spring-cloud.version>
+        <image.name>${project.artifactId}:${project.version}</image.name>
     </properties>
     <dependencies>
         <dependency>
@@ -50,8 +51,12 @@
         </dependency>
         <dependency>
             <groupId>xyz.catuns.spring</groupId>
-            <artifactId>jwt-spring-boot-starter</artifactId>
+            <artifactId>jwt-core</artifactId>
         </dependency>
+<!--        <dependency>-->
+<!--            <groupId>xyz.catuns.spring</groupId>-->
+<!--            <artifactId>jwt-security</artifactId>-->
+<!--        </dependency>-->
 
         <dependency>
             <groupId>org.springdoc</groupId>
