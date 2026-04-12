@@ -36,7 +36,7 @@ spring:
           - id: profile-service
             uri: lb://PROFILE-SERVICE
             predicates:
-              - Path=/api/profiles/**, /api/resume
+              - Path=/api/profiles/**, /api/resume/**
             filters:
               - name: CircuitBreaker
                 args:
@@ -89,7 +89,6 @@ spring:
               - Path=/v3/api-docs/sse
             filters:
               - RewritePath=/v3/api-docs/sse, /v3/api-docs
-
   application:
     name: api-gateway
   profiles:
@@ -121,6 +120,8 @@ eureka:
       enabled: true
     serviceUrl:
       defaultZone: ${EUREKA_PROTOCOL:http}://${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka/
+    fetch-registry: true
+    register-with-eureka: true
 #jwt:
 #  secret: ${JWT_SECRET}
 #  issuer: ${spring.application.name}
